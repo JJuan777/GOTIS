@@ -5,8 +5,9 @@ import { useCallback, useState } from "react";
 import HomeScreen from "../../features/home/screens/HomeScreen";
 import SplashScreen from "../../features/splash/screens/SplashScreen";
 import ExpensesScreen from "../../features/expenses/screens/ExpensesScreen";
+import CategoriesScreen from "../../features/categories/screens/CategoriesScreen";
 
-type ScreenName = "home" | "expenses";
+type ScreenName = "home" | "expenses" | "categories";
 
 export function AppNavigator() {
   const [showSplash, setShowSplash] = useState(true);
@@ -24,5 +25,14 @@ export function AppNavigator() {
     return <ExpensesScreen onBack={() => setScreen("home")} />;
   }
 
-  return <HomeScreen onGoToExpenses={() => setScreen("expenses")} />;
+  if (screen === "categories") {
+    return <CategoriesScreen onBack={() => setScreen("home")} />;
+  }
+
+  return (
+    <HomeScreen
+      onGoToExpenses={() => setScreen("expenses")}
+      onGoToCategories={() => setScreen("categories")}
+    />
+  );
 }
