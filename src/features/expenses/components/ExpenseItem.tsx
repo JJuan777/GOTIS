@@ -35,6 +35,7 @@ export function ExpenseItem({ item, onDelete }: Props) {
               isDark ? "text-slate-400" : "text-slate-500"
             }`}
           >
+            {item.categoryName || "Sin categoría"} ·{" "}
             {new Date(item.transactionDate).toLocaleDateString("es-MX")}
           </Text>
         </View>

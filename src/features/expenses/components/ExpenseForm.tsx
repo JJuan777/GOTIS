@@ -1,17 +1,26 @@
+// src/features/expenses/components/ExpenseForm.tsx
+
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useThemeMode } from "../../../app/providers/ThemeProvider";
+import type { ExpenseCategory } from "../types/expense.types";
 
 type Props = {
-  onSubmit: (amount: number, description?: string) => Promise<void>;
+  categories: ExpenseCategory[];
+  onSubmit: (
+    amount: number,
+    description?: string,
+    categoryId?: number | null
+  ) => Promise<void>;
 };
 
-export function ExpenseForm({ onSubmit }: Props) {
+export function ExpenseForm({ categories, onSubmit }: Props) {
   const { isDark } = useThemeMode();
 
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [categoryId, setCategoryId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,9 +45,16 @@ export function ExpenseForm({ onSubmit }: Props) {
 
     try {
       setSaving(true);
-      await onSubmit(parsedAmount, description.trim() || undefined);
+
+      await onSubmit(
+        parsedAmount,
+        description.trim() || undefined,
+        categoryId
+      );
+
       setAmount("");
       setDescription("");
+      setCategoryId(null);
     } catch {
       setError("No se pudo guardar el gasto.");
     } finally {
@@ -59,17 +75,11 @@ export function ExpenseForm({ onSubmit }: Props) {
         keyboardType="decimal-pad"
         placeholder="Monto, ejemplo: 150.50"
         placeholderTextColor={isDark ? "#94a3b8" : "#64748b"}
-        style={{
-          marginBottom: 12,
-          borderRadius: 16,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          backgroundColor: isDark ? "#0f172a" : "#f1f5f9",
-          color: isDark ? "#ffffff" : "#020617",
-          borderWidth: 1,
-          borderColor: isDark ? "#334155" : "#cbd5e1",
-          outlineStyle: "none" as never,
-        }}
+        className={`mb-3 rounded-2xl border px-4 py-3 ${
+          isDark
+            ? "border-slate-700 bg-slate-900 text-white"
+            : "border-slate-300 bg-slate-100 text-slate-950"
+        }`}
       />
 
       <TextInput
@@ -78,20 +88,68 @@ export function ExpenseForm({ onSubmit }: Props) {
         editable={!saving}
         placeholder="Descripción"
         placeholderTextColor={isDark ? "#94a3b8" : "#64748b"}
-        style={{
-          marginBottom: 12,
-          borderRadius: 16,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          backgroundColor: isDark ? "#0f172a" : "#f1f5f9",
-          color: isDark ? "#ffffff" : "#020617",
-          borderWidth: 1,
-          borderColor: isDark ? "#334155" : "#cbd5e1",
-          outlineStyle: "none" as never,
-        }}
+        className={`mb-3 rounded-2xl border px-4 py-3 ${
+          isDark
+            ? "border-slate-700 bg-slate-900 text-white"
+            : "border-slate-300 bg-slate-100 text-slate-950"
+        }`}
       />
 
-      {error ? <Text className="mb-3 text-sm font-semibold text-red-500">{error}</Text> : null}
+      <Text className={`mb-2 text-sm font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}>
+        Categoría
+      </Text>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="mb-4"
+      >
+        <Pressable
+          onPress={() => setCategoryId(null)}
+          disabled={saving}
+          className={`mr-2 rounded-full px-4 py-2 ${
+            categoryId === null
+              ? "bg-blue-600"
+              : isDark
+                ? "bg-slate-800"
+                : "bg-slate-200"
+          }`}
+        >
+          <Text className={categoryId === null ? "font-semibold text-white" : isDark ? "text-slate-200" : "text-slate-700"}>
+            Sin categoría
+          </Text>
+        </Pressable>
+
+        {categories.map((category) => {
+          const selected = categoryId === category.id;
+
+          return (
+            <Pressable
+              key={category.id}
+              onPress={() => setCategoryId(category.id)}
+              disabled={saving}
+              className={`mr-2 rounded-full px-4 py-2 ${
+                selected
+                  ? "bg-blue-600"
+                  : isDark
+                    ? "bg-slate-800"
+                    : "bg-slate-200"
+              }`}
+            >
+              <Text className={selected ? "font-semibold text-white" : isDark ? "text-slate-200" : "text-slate-700"}>
+                {category.icon ? `${category.icon} ` : ""}
+                {category.name}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {error ? (
+        <Text className="mb-3 text-sm font-semibold text-red-500">
+          {error}
+        </Text>
+      ) : null}
 
       <Pressable
         onPress={handleSubmit}

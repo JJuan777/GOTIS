@@ -16,7 +16,14 @@ type Props = {
 
 export default function ExpensesScreen({ onBack }: Props) {
   const { isDark } = useThemeMode();
-  const { expenses, loading, addExpense, removeExpense } = useExpenses();
+
+  const {
+    expenses,
+    categories,
+    loading,
+    addExpense,
+    removeExpense,
+  } = useExpenses();
 
   const [expenseToDelete, setExpenseToDelete] = useState<number | null>(null);
 
@@ -65,7 +72,7 @@ export default function ExpensesScreen({ onBack }: Props) {
 
       <ExpensesSummaryCard total={total} />
 
-      <ExpenseForm onSubmit={addExpense} />
+      <ExpenseForm categories={categories} onSubmit={addExpense} />
 
       {loading ? (
         <ActivityIndicator size="large" />

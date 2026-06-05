@@ -10,6 +10,13 @@ export type Expense = {
   createdAt: string;
 };
 
+export type ExpenseCategory = {
+  id: number;
+  name: string;
+  color: string | null;
+  icon: string | null;
+};
+
 export type CreateExpensePayload = {
   amount: number;
   description?: string;
